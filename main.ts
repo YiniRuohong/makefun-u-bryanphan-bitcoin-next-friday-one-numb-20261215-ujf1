@@ -1,26 +1,22 @@
-// Writes the bounty entry sentence to the file named by MAKEFUN_OUTPUT
-// (default /output/entry.txt), creating parent directories as needed.
+// make.fun bounty entry.
+// Writes the entry artifact to MAKEFUN_OUTPUT (default /output/entry.txt),
+// creating parent directories, then prints the length of the validated text.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { sentence } from "./sentence.ts";
 
-const entry: string = sentence;
-
-function main(): void {
-  const outPath: string = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt";
-
-  if (entry.length < 1 || entry.length > 199) {
-    throw new Error(`entry must be 1-199 characters, got ${entry.length}`);
+function validate(text: string): string {
+  if (text.length < 1 || text.length > 199) {
+    throw new Error(`entry must be 1-199 characters, got ${text.length}`);
   }
-  if (entry !== entry.trimEnd()) {
-    throw new Error("sentence must not have trailing whitespace");
-  }
-
-  mkdirSync(dirname(outPath), { recursive: true });
-  console.log(entry);
-  writeFileSync(outPath, entry, "utf8");
-  console.log(entry.length);
+  return text;
 }
 
-main();
+const outPath: string = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt";
+const artifact: string = validate(sentence);
+
+mkdirSync(dirname(outPath), { recursive: true });
+writeFileSync(outPath, artifact, "utf8");
+
+console.log(artifact.length);
